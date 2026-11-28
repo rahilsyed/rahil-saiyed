@@ -289,3 +289,4 @@ export const DE = {
     status: 'Offen für neue Möglichkeiten',
   }
 };
+
