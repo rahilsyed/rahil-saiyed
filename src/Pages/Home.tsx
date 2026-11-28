@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar/Navbar";
 import Hero from "../components/Hero/Hero";
 import Skills from "../components/Skills/Skills";
@@ -10,6 +11,13 @@ import Footer from "../components/Footer/Footer";
 import TechBelt from "../components/TechBelts/TechBelt";
 
 const Home = () => {
+  const location = useLocation();
+  useEffect(() => {
+    if (location.hash) {
+      const el = document.querySelector(location.hash);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [location.hash]);
   return (
     <React.Fragment>
       <Navbar />
