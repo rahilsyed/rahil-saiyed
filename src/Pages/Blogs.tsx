@@ -3,6 +3,7 @@ import { toast } from 'react-toastify'
 import Navbar from '../components/Navbar/Navbar'
 import Footer from '../components/Footer/Footer'
 import { _fetchBlogs } from '../data-services/blogs'
+import useVisitorTracker from '../hooks/useVisitorTracker'
 
 type Blog = {
   _id: string
@@ -128,6 +129,7 @@ const Blogs = () => {
   const [loading, setLoading] = useState(true)
   const [active, setActive] = useState<string>(ALL)
   const [selected, setSelected] = useState<Blog | null>(null)
+  useVisitorTracker()
 
   useEffect(() => {
     const load = async () => {

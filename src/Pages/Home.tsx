@@ -9,9 +9,11 @@ import Gallery from "../components/Gallery/Gallery";
 import DebugLog from "../components/DebugLog/DebugLog";
 import Footer from "../components/Footer/Footer";
 import TechBelt from "../components/TechBelts/TechBelt";
+import useVisitorTracker from "../hooks/useVisitorTracker";
 
 const Home = () => {
   const location = useLocation();
+  useVisitorTracker();
   useEffect(() => {
     if (location.hash) {
       const el = document.querySelector(location.hash);

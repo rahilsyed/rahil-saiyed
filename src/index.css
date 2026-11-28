@@ -135,6 +135,8 @@
   section{position:relative; padding:100px 0 0 0; border-bottom:1px dashed var(--grid-line);}
   @media (max-width:640px){ section{padding-top:64px;} }
   section .wrap{position:relative;}
+  /* react-toastify renders an empty <section class="Toastify"> above the navbar; keep the section styles above off it */
+  .Toastify{padding:0; border:0;}
  
   .reveal{opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease;}
   .reveal.in{opacity:1; transform:translateY(0);}

@@ -1,0 +1,11 @@
+import api from "../api/axios";
+import { getVisitorData } from "../utilities/helpers";
+
+export const _trackVisitor = async () => {
+    try {
+        const response = await api.post('/api/visitor/track', getVisitorData());
+        return response.data;
+    } catch (error: any) {
+        throw new Error(error.response?.data?.message || 'Failed to track visitor');
+    }
+}
