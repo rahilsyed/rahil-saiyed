@@ -7,10 +7,8 @@ import { useNavigate } from 'react-router-dom';
 const Login = () => {
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
-  const [error, setError] = React.useState('')
   const { login} = useAuth()
   const navigate = useNavigate()
-  console.log(email);
 
   React.useEffect(()=>{
     if(localStorage.getItem("token") &&localStorage.getItem("user")){
@@ -24,15 +22,12 @@ const Login = () => {
       const user = response.data.userExists
       const token = response.data.token
       if (response.status === true) {
-        console.log("here");
-        
         login(user, token);
         navigate('/admin/dashboard')
-      } else {
-        setError(response.error)
       }
-    } catch {
-      toast.error(error)
+    } catch (err: any) {
+  
+      toast.error(err.message)
     }
 
   }
