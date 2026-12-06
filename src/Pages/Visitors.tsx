@@ -1,40 +1,17 @@
 import React from 'react'
 import { _getVisitorsData } from '../data-services/visitor';
 import { toast } from 'react-toastify';
-import VisitorMap, { toLatLng, type VisitorLocation } from '../components/VisitorMap/VisitorMap';
-
-type Visitor = {
-  _id: string;
-  ip: string;
-  location?: VisitorLocation;
-  browserData: { maxTouchPoints?: number };
-  deviceData: { viewportWidth?: number };
-  websiteData: { referrer?: string | null };
-  createdAt: string;
-}
-
-type StatCardProps = { label: string; value: string | number; hint: string }
-
-const MOBILE_BREAKPOINT = 768;
-
-const isToday = (iso: string) => new Date(iso).toDateString() === new Date().toDateString();
-
-// Strips "www.", mobile "m." and link-redirect prefixes like Instagram / Facebook's "l." and "lm."
-// "https://l.instagram.com/" -> "instagram.com", empty -> "Direct"
-const getSource = (referrer?: string | null) => {
-  if (!referrer) return 'Direct';
-  try {
-    return new URL(referrer).hostname.replace(/^(www|m|l|lm)\./, '');
-  } catch {
-    return 'Direct';
-  }
-}
+import VisitorMap, { toLatLng } from '../components/VisitorMap/VisitorMap';
+import { StatCard, StatCardSkeleton } from '../components/Visitors/StatCard';
+import VisitorTable from '../components/Visitors/VisitorTable';
+import VisitorDetailsModal from '../components/Visitors/VisitorDetailsModal';
+import { getDeviceType, getSource, isToday, type Visitor } from '../utilities/visitor';
 
 const getStats = (visitors: Visitor[]) => {
   const total = visitors.length;
   const unique = new Set(visitors.map(v => v.ip)).size;
   const today = visitors.filter(v => isToday(v.createdAt)).length;
-  const mobile = visitors.filter(v => (v.deviceData?.viewportWidth ?? Infinity) < MOBILE_BREAKPOINT).length;
+  const mobile = visitors.filter(v => getDeviceType(v.browserData?.userAgent) !== 'Desktop').length;
 
   const sourceCounts = visitors.reduce<Record<string, number>>((acc, v) => {
     const source = getSource(v.websiteData?.referrer);
@@ -47,30 +24,15 @@ const getStats = (visitors: Visitor[]) => {
     { label: 'Total Visits', value: total, hint: 'All time' },
     { label: 'Unique Visitors', value: unique, hint: 'By IP address' },
     { label: 'Today', value: today, hint: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) },
-    { label: 'Mobile', value: total ? `${Math.round((mobile / total) * 100)}%` : '0%', hint: `${mobile} of ${total} visits` },
+    { label: 'Mobile', value: total ? `${Math.round((mobile / total) * 100)}%` : '0%', hint: `${mobile} phones & tablets` },
     { label: 'Top Source', value: topSource, hint: `${topSourceCount} visits` },
   ];
 }
 
-const StatCard = ({ label, value, hint }: StatCardProps) => (
-  <div className="border border-[var(--line-strong)] bg-[var(--bg-panel)] p-5 rounded-sm transition-colors hover:border-[var(--cyan)]">
-    <div className="font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)] mb-3">{label}</div>
-    <div className="font-display text-3xl font-bold text-[var(--cyan)] truncate" title={String(value)}>{value}</div>
-    <div className="font-mono text-[11px] text-[var(--text-muted)] mt-2 truncate">{hint}</div>
-  </div>
-)
-
-const StatCardSkeleton = () => (
-  <div className="animate-pulse border border-[var(--line-strong)] bg-[var(--bg-panel)] p-5 rounded-sm">
-    <div className="h-2.5 w-20 rounded bg-[var(--bg-panel-alt)] mb-4" />
-    <div className="h-7 w-16 rounded bg-[var(--bg-panel-alt)] mb-3" />
-    <div className="h-2.5 w-24 rounded bg-[var(--bg-panel-alt)]" />
-  </div>
-)
-
 const Visitors = () => {
   const [data, setData] = React.useState<Visitor[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [selected, setSelected] = React.useState<Visitor | null>(null);
 
   const fetchVisitorsData = async () => {
     try {
@@ -90,6 +52,7 @@ const Visitors = () => {
   const stats = React.useMemo(() => getStats(data), [data]);
   const locations = React.useMemo(() => data.map(v => v.location), [data]);
   const mappedVisits = locations.filter(l => toLatLng(l)).length;
+  const closeModal = React.useCallback(() => setSelected(null), []);
 
   return (
     <div>
@@ -107,7 +70,7 @@ const Visitors = () => {
       </div>
 
       {/* map — one marker per visitor location */}
-      <div className="border border-[var(--line-strong)] bg-[var(--bg-panel)] rounded-sm overflow-hidden">
+      <div className="border border-[var(--line-strong)] bg-[var(--bg-panel)] rounded-sm overflow-hidden mb-6">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--line-strong)]">
           <div className="font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)]">Visitor Map</div>
           <div className="font-mono text-[11px] text-[var(--text-muted)]">{mappedVisits} of {data.length} visits located</div>
@@ -117,6 +80,17 @@ const Visitors = () => {
           <VisitorMap locations={locations} />
         </div>
       </div>
+
+      {/* visits list — click a row to see full details */}
+      <VisitorTable visitors={data} loading={loading} onSelect={setSelected} />
+
+      {selected && (
+        <VisitorDetailsModal
+          visitor={selected}
+          visitsFromIp={data.filter(v => v.ip === selected.ip).length}
+          onClose={closeModal}
+        />
+      )}
     </div>
   )
 }
