@@ -12,6 +12,7 @@ import Dashboard from "./Pages/Dashboard";
 import BlogsPage from "./Pages/BlogsPage";
 import AdminLayout from "./layouts/AdminLayout";
 import Blogs from "./Pages/Blogs";
+import Visitors from "./Pages/Visitors";
 function App() {
   return (
     <>
@@ -28,6 +29,7 @@ function App() {
                   <Route element={<AdminLayout />}>
                     <Route path="/admin/dashboard" element={<Dashboard />} />
                     <Route path="/admin/blogs" element={<BlogsPage />} />
+                    <Route path="/admin/VisitorLogs" element={<Visitors />} />
                   </Route>
                 </Route>
               </Routes>

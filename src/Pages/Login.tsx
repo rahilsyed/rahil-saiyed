@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 const Login = () => {
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
+  const [isPasswordVisible, setIsPasswordVisible] = React.useState(false);
   const { login} = useAuth()
   const navigate = useNavigate()
 
@@ -31,6 +32,10 @@ const Login = () => {
     }
 
   }
+
+  const handleToggle = () => {
+    setIsPasswordVisible((prev) => !prev)
+  }
   return (
     <div className="min-h-screen flex items-center justify-center px-6">
       <div className="w-full max-w-[400px]">
@@ -54,10 +59,11 @@ const Login = () => {
 
             <div className="flex flex-col gap-2">
               <label htmlFor="password" className="font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)]">Password</label>
-              <input id="password" type="password" placeholder="••••••••"
+              <input id="password" type={isPasswordVisible ? "text" : "password"} placeholder="••••••••"
                 className="w-full bg-[var(--bg)] border border-[var(--line-strong)] rounded-sm px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--cyan)] transition-colors"
                 onChange={(e: any) => setPassword(e.target.value)}
               />
+              <label  onClick={handleToggle} htmlFor="email" className="font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)]">show</label>
             </div>
 
             <button type="submit" className="btn btn-primary w-full justify-center mt-2">Sign in →</button>

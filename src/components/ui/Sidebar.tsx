@@ -5,6 +5,7 @@ const links = [
   { label: 'Overview', href: '/admin/dashboard' },
   { label: 'Blogs', href: '/admin/blogs' },
   { label: 'Project', href: '/admin/project' },
+  { label: 'Visitors', href: '/admin/VisitorLogs' },
 ]
 
 const Sidebar = () => {

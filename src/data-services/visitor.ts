@@ -9,3 +9,11 @@ export const _trackVisitor = async () => {
         throw new Error(error.response?.data?.message || 'Failed to track visitor');
     }
 }
+export const _getVisitorsData = async()=>{
+    try{
+        const response = await api.get('/api/visitor/getAll');
+        return response.data
+    }catch(error:any){
+        throw new Error(error.response?.data?.message || 'Failed to fetch data from api')
+    }
+}
