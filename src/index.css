@@ -137,6 +137,13 @@
   section .wrap{position:relative;}
   /* react-toastify renders an empty <section class="Toastify"> above the navbar; keep the section styles above off it */
   .Toastify{padding:0; border:0;}
+
+  /* ---------- visitor map (leaflet) ---------- */
+  .leaflet-container{background:var(--bg-panel); font-family:var(--font-mono);}
+  .map-tiles-dark{filter:invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.4);}
+  .visitor-marker{stroke:var(--cyan); fill:var(--cyan);}
+  .visitor-tooltip{background:var(--bg-panel); color:var(--text-primary); border:1px solid var(--line-strong); border-radius:2px; box-shadow:none; font-family:var(--font-mono); font-size:11px; padding:4px 8px;}
+  .visitor-tooltip::before{display:none;}
  
   .reveal{opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease;}
   .reveal.in{opacity:1; transform:translateY(0);}

@@ -1,10 +1,12 @@
 import React from 'react'
 import { _getVisitorsData } from '../data-services/visitor';
 import { toast } from 'react-toastify';
+import VisitorMap, { toLatLng, type VisitorLocation } from '../components/VisitorMap/VisitorMap';
 
 type Visitor = {
   _id: string;
   ip: string;
+  location?: VisitorLocation;
   browserData: { maxTouchPoints?: number };
   deviceData: { viewportWidth?: number };
   websiteData: { referrer?: string | null };
@@ -86,6 +88,8 @@ const Visitors = () => {
   }, [])
 
   const stats = React.useMemo(() => getStats(data), [data]);
+  const locations = React.useMemo(() => data.map(v => v.location), [data]);
+  const mappedVisits = locations.filter(l => toLatLng(l)).length;
 
   return (
     <div>
@@ -102,16 +106,15 @@ const Visitors = () => {
           : stats.map(stat => <StatCard key={stat.label} {...stat} />)}
       </div>
 
-      {/* map — will plot visitor lat / long once the API provides them */}
-      <div className="border border-[var(--line-strong)] bg-[var(--bg-panel)] rounded-sm">
+      {/* map — one marker per visitor location */}
+      <div className="border border-[var(--line-strong)] bg-[var(--bg-panel)] rounded-sm overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--line-strong)]">
           <div className="font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)]">Visitor Map</div>
-          <div className="font-mono text-[11px] text-[var(--text-muted)]">{data.length} visits</div>
+          <div className="font-mono text-[11px] text-[var(--text-muted)]">{mappedVisits} of {data.length} visits located</div>
         </div>
-        <div className="flex h-[420px] flex-col items-center justify-center gap-2 text-center p-6">
-          <span className="w-2 h-2 rounded-full bg-[var(--cyan)] shadow-[0_0_8px_var(--cyan)]" />
-          <div className="font-mono text-[12px] text-[var(--text-muted)]">Map coming soon</div>
-          <div className="font-mono text-[11px] text-[var(--text-dim)]">Visitor locations will appear here once lat / long is available</div>
+        {/* "isolate" keeps Leaflet's high z-index layers below the mobile sidebar */}
+        <div className="relative isolate h-[320px] md:h-[460px]">
+          <VisitorMap locations={locations} />
         </div>
       </div>
     </div>
