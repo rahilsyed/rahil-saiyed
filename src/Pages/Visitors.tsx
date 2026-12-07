@@ -6,6 +6,7 @@ import { StatCard, StatCardSkeleton } from '../components/Visitors/StatCard';
 import VisitorTable from '../components/Visitors/VisitorTable';
 import VisitorDetailsModal from '../components/Visitors/VisitorDetailsModal';
 import { getDeviceType, getSource, isToday, type Visitor } from '../utilities/visitor';
+import DeleteModal from '../components/Modal/DeleteModal';
 
 const getStats = (visitors: Visitor[]) => {
   const total = visitors.length;
@@ -33,6 +34,9 @@ const Visitors = () => {
   const [data, setData] = React.useState<Visitor[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [selected, setSelected] = React.useState<Visitor | null>(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
+  const [selectedRecordToDelete, setSelectedRecordToDelete] = React.useState<String | null>(null);
+  console.log("selected", selectedRecordToDelete);
 
   const fetchVisitorsData = async () => {
     try {
@@ -53,6 +57,7 @@ const Visitors = () => {
   const locations = React.useMemo(() => data.map(v => v.location), [data]);
   const mappedVisits = locations.filter(l => toLatLng(l)).length;
   const closeModal = React.useCallback(() => setSelected(null), []);
+  console.log("data", data)
 
   return (
     <div>
@@ -82,7 +87,13 @@ const Visitors = () => {
       </div>
 
       {/* visits list — click a row to see full details */}
-      <VisitorTable visitors={data} loading={loading} onSelect={setSelected} />
+      <VisitorTable
+        visitors={data}
+        loading={loading}
+        onSelect={setSelected}
+        onDeleteClick={setIsDeleteModalOpen}
+        selectedRecordToDelete={setSelectedRecordToDelete}
+      />
 
       {selected && (
         <VisitorDetailsModal
@@ -91,6 +102,11 @@ const Visitors = () => {
           onClose={closeModal}
         />
       )}
+      {
+        isDeleteModalOpen && (
+          <DeleteModal onDeleteModalOpen={setIsDeleteModalOpen} />
+        )
+      }
     </div>
   )
 }

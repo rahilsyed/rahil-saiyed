@@ -8,6 +8,9 @@ type VisitorTableProps = {
   visitors: Visitor[];
   loading: boolean;
   onSelect: (visitor: Visitor) => void;
+  onDeleteClick: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedRecordToDelete: React.Dispatch<React.SetStateAction<String | null>>
+  
 }
 
 // Text a visit can be found by in the search box
@@ -24,9 +27,10 @@ const HEADERS = [
   { label: 'Device', className: 'hidden md:table-cell' },
   { label: 'Page', className: 'hidden lg:table-cell' },
   { label: 'Located', className: 'hidden sm:table-cell' },
+  { label: 'Action', className: 'hidden sm:table-cell' },
 ];
 
-const VisitorTable = ({ visitors, loading, onSelect }: VisitorTableProps) => {
+const VisitorTable = ({ visitors, loading, onSelect,onDeleteClick, selectedRecordToDelete }: VisitorTableProps) => {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
@@ -86,10 +90,9 @@ const VisitorTable = ({ visitors, loading, onSelect }: VisitorTableProps) => {
               return (
                 <tr
                   key={v._id}
-                  onClick={() => onSelect(v)}
                   onKeyDown={e => e.key === 'Enter' && onSelect(v)}
                   tabIndex={0}
-                  className="cursor-pointer border-b border-[var(--line-strong)] last:border-0 transition-colors hover:bg-[var(--cyan-dim)] focus:bg-[var(--cyan-dim)] outline-none"
+                  className="border-b border-[var(--line-strong)] last:border-0 transition-colors hover:bg-[var(--cyan-dim)] focus:bg-[var(--cyan-dim)] outline-none"
                 >
                   <td className="px-5 py-3">
                     <div className="font-mono text-[13px] text-[var(--text-primary)]">{v.ip}</div>
@@ -103,6 +106,12 @@ const VisitorTable = ({ visitors, loading, onSelect }: VisitorTableProps) => {
                   <td className="px-5 py-3 hidden lg:table-cell font-mono text-[12px] text-[var(--text-muted)]">{v.websiteData?.pathname ?? '—'}</td>
                   <td className="px-5 py-3 hidden sm:table-cell">
                     <span className={`inline-block w-2 h-2 rounded-full ${located ? 'bg-[var(--cyan)]' : 'bg-[var(--line-strong)]'}`} title={located ? 'Location available' : 'No location'} />
+                  </td>
+                  <td className="px-5 py-3 hidden sm:table-cell">
+                    <div className='flex gap-3'>
+                    <button className='cursor-pointer font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)] hover:text-green-500' onClick={() => onSelect(v)} >Show</button> | 
+                    <button className='cursor-pointer font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)] hover:text-red-50' onClick={()=>{onDeleteClick(true);selectedRecordToDelete(v._id)}}>delete</button>
+                    </div>
                   </td>
                 </tr>
               )
