@@ -17,3 +17,12 @@ export const _getVisitorsData = async()=>{
         throw new Error(error.response?.data?.message || 'Failed to fetch data from api')
     }
 }
+
+export const _deleteVisitorData = async(id:string)=>{
+    try{
+        const response = await api.delete(`/api/visitor/deleteOne/${id}`);
+        return response.data;
+    }catch(error:any){
+        throw new Error(error.response?.data?.message || 'Failed to delete visitor data');
+    }
+}

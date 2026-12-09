@@ -14,6 +14,7 @@
     --cyan:#5EEAD4;
     --cyan-dim: rgba(94,234,212,0.14);
     --amber-dim: rgba(255,159,28,0.14);
+    --red:#EF4444;
     --font-display:'Space Grotesk', sans-serif;
     --font-body:'Inter', sans-serif;
     --font-mono:'JetBrains Mono', monospace;
@@ -32,6 +33,7 @@
     --cyan:#0C8C82;
     --cyan-dim: rgba(12,140,130,0.10);
     --amber-dim: rgba(194,104,12,0.12);
+    --red:#DC2626;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   html{scroll-behavior:smooth;}

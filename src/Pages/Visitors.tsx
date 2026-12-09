@@ -1,5 +1,5 @@
 import React from 'react'
-import { _getVisitorsData } from '../data-services/visitor';
+import { _deleteVisitorData, _getVisitorsData } from '../data-services/visitor';
 import { toast } from 'react-toastify';
 import VisitorMap, { toLatLng } from '../components/VisitorMap/VisitorMap';
 import { StatCard, StatCardSkeleton } from '../components/Visitors/StatCard';
@@ -35,8 +35,7 @@ const Visitors = () => {
   const [loading, setLoading] = React.useState(true);
   const [selected, setSelected] = React.useState<Visitor | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
-  const [selectedRecordToDelete, setSelectedRecordToDelete] = React.useState<String | null>(null);
-  console.log("selected", selectedRecordToDelete);
+  const [selectedRecordToDelete, setSelectedRecordToDelete] = React.useState<string | null>(null);
 
   const fetchVisitorsData = async () => {
     try {
@@ -57,8 +56,19 @@ const Visitors = () => {
   const locations = React.useMemo(() => data.map(v => v.location), [data]);
   const mappedVisits = locations.filter(l => toLatLng(l)).length;
   const closeModal = React.useCallback(() => setSelected(null), []);
-  console.log("data", data)
-
+  const handleDelete = async () => {
+    if(!selectedRecordToDelete) return;
+    try {
+      await _deleteVisitorData(selectedRecordToDelete);
+      setData(prev => prev.filter(v => v._id !== selectedRecordToDelete));
+      toast.success('Data Deleted successfully')
+    }catch(err:any){
+      toast.error(err.message)
+    }finally{
+      setIsDeleteModalOpen(false);
+      setSelectedRecordToDelete(null);
+    }
+  }
   return (
     <div>
       {/* header */}
@@ -104,7 +114,13 @@ const Visitors = () => {
       )}
       {
         isDeleteModalOpen && (
-          <DeleteModal onDeleteModalOpen={setIsDeleteModalOpen} />
+          <DeleteModal
+            onCancel={() => {
+              setIsDeleteModalOpen(false);
+              setSelectedRecordToDelete(null);
+            }}
+            onConfirm={handleDelete}
+          />
         )
       }
     </div>

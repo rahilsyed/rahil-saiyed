@@ -9,7 +9,7 @@ type VisitorTableProps = {
   loading: boolean;
   onSelect: (visitor: Visitor) => void;
   onDeleteClick: React.Dispatch<React.SetStateAction<boolean>>;
-  selectedRecordToDelete: React.Dispatch<React.SetStateAction<String | null>>
+  selectedRecordToDelete: React.Dispatch<React.SetStateAction<string | null>>
   
 }
 
@@ -110,7 +110,7 @@ const VisitorTable = ({ visitors, loading, onSelect,onDeleteClick, selectedRecor
                   <td className="px-5 py-3 hidden sm:table-cell">
                     <div className='flex gap-3'>
                     <button className='cursor-pointer font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)] hover:text-green-500' onClick={() => onSelect(v)} >Show</button> | 
-                    <button className='cursor-pointer font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)] hover:text-red-50' onClick={()=>{onDeleteClick(true);selectedRecordToDelete(v._id)}}>delete</button>
+                    <button className='cursor-pointer font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)] hover:text-[var(--red)]' onClick={()=>{onDeleteClick(true);selectedRecordToDelete(v._id)}}>delete</button>
                     </div>
                   </td>
                 </tr>
