@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import { _fetchBlogs } from '../data-services/blogs';
 import { toast } from 'react-toastify';
+import BlogModal from '../components/Blogs/BlogModal';
 
 type Blog = {
     _id: string;
@@ -15,7 +16,7 @@ type Blog = {
 
 const BlogsPage = () => {
     const [data, setData] = React.useState<Blog[] | null>(null);
-
+    const [isBlogModalOpen, setBlogModalOpen]= React.useState(false)
     const fetchBlogs = async () => {
         try {
             const response = await _fetchBlogs();
@@ -28,6 +29,7 @@ const BlogsPage = () => {
     useEffect(() => { fetchBlogs(); }, [])
 
     return (
+        <>
         <div>
             {/* header */}
             <div className="mb-8 mt-10 md:mt-0 flex items-end justify-between">
@@ -35,8 +37,8 @@ const BlogsPage = () => {
                     <div className="sheet-num mb-1">BLOGS</div>
                     <h1 className="font-display text-3xl font-semibold">My <span className="text-[var(--cyan)]">Blogs</span></h1>
                 </div>
-                <button className="btn btn-primary">+ New Blog</button>
-            </div>
+                    <button className="btn btn-primary" onClick={() => setBlogModalOpen(true)}>+ New Blog</button>
+                </div>
 
             {/* blog cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -62,6 +64,14 @@ const BlogsPage = () => {
                 ))}
             </div>
         </div>
+        {
+            isBlogModalOpen&&(
+                <BlogModal 
+                    onCancel={()=>setBlogModalOpen(false)}
+                />
+            )
+        }
+        </>
     )
 }
 
