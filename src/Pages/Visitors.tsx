@@ -1,5 +1,5 @@
 import React from 'react'
-import { _deleteVisitorData, _getVisitorsData } from '../data-services/visitor';
+import { _deleteVisitorData, _getVisitorsData, _updateIpManually } from '../data-services/visitor';
 import { toast } from 'react-toastify';
 import VisitorMap, { toLatLng } from '../components/VisitorMap/VisitorMap';
 import { StatCard, StatCardSkeleton } from '../components/Visitors/StatCard';
@@ -7,6 +7,7 @@ import VisitorTable from '../components/Visitors/VisitorTable';
 import VisitorDetailsModal from '../components/Visitors/VisitorDetailsModal';
 import { getDeviceType, getSource, isToday, type Visitor } from '../utilities/visitor';
 import DeleteModal from '../components/Modal/DeleteModal';
+import UpdateIp from '../components/Modal/UpdateIp';
 
 const getStats = (visitors: Visitor[]) => {
   const total = visitors.length;
@@ -36,6 +37,9 @@ const Visitors = () => {
   const [selected, setSelected] = React.useState<Visitor | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
   const [selectedRecordToDelete, setSelectedRecordToDelete] = React.useState<string | null>(null);
+  const [isIPModalOpen, setIsIPModalOpen] = React.useState(false);
+  const [selectIpRecord, setSelectIpRecord] = React.useState<Visitor | null>(null)
+  console.log("selected", selectIpRecord);
 
   const fetchVisitorsData = async () => {
     try {
@@ -52,19 +56,32 @@ const Visitors = () => {
     fetchVisitorsData()
   }, [])
 
+  const handleUpdateIp = async (lat: string, long: string) => {
+    if (!selectIpRecord) return;
+    try {
+      const response = await _updateIpManually(selectIpRecord._id, lat, long);
+      setIsIPModalOpen(false);
+      setSelectIpRecord(null)
+      fetchVisitorsData()
+      toast.success(response.message)
+    } catch (err: any) {
+      toast.error(err.message)
+    }
+  }
+
   const stats = React.useMemo(() => getStats(data), [data]);
   const locations = React.useMemo(() => data.map(v => v.location), [data]);
   const mappedVisits = locations.filter(l => toLatLng(l)).length;
   const closeModal = React.useCallback(() => setSelected(null), []);
   const handleDelete = async () => {
-    if(!selectedRecordToDelete) return;
+    if (!selectedRecordToDelete) return;
     try {
       await _deleteVisitorData(selectedRecordToDelete);
       setData(prev => prev.filter(v => v._id !== selectedRecordToDelete));
       toast.success('Data Deleted successfully')
-    }catch(err:any){
+    } catch (err: any) {
       toast.error(err.message)
-    }finally{
+    } finally {
       setIsDeleteModalOpen(false);
       setSelectedRecordToDelete(null);
     }
@@ -101,7 +118,9 @@ const Visitors = () => {
         visitors={data}
         loading={loading}
         onSelect={setSelected}
+        onSelectIp ={setSelectIpRecord}
         onDeleteClick={setIsDeleteModalOpen}
+        onIPClick={setIsIPModalOpen}
         selectedRecordToDelete={setSelectedRecordToDelete}
       />
 
@@ -120,6 +139,19 @@ const Visitors = () => {
               setSelectedRecordToDelete(null);
             }}
             onConfirm={handleDelete}
+          />
+        )
+      }
+      {
+        isIPModalOpen && (
+          <UpdateIp onCancel={
+            () => {
+              setIsIPModalOpen(false)
+              setSelectIpRecord(null)
+            }
+          }
+          visitor={selectIpRecord}
+            onConfirm={handleUpdateIp}
           />
         )
       }

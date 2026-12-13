@@ -26,3 +26,17 @@ export const _deleteVisitorData = async(id:string)=>{
         throw new Error(error.response?.data?.message || 'Failed to delete visitor data');
     }
 }
+
+export const _updateIpManually = async (id: string, lat: string, long: string) => {
+    
+    try {
+        // if(!id) return
+        const response = await api.patch(`/api/visitor/updateIp/${id}`, {
+            long,
+            lat
+        });
+        return response.data;
+    } catch (error: any) {
+        throw new Error(error.response?.data?.message || 'Failed to update visitor data');
+    }
+}

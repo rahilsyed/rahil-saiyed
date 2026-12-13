@@ -8,9 +8,10 @@ type VisitorTableProps = {
   visitors: Visitor[];
   loading: boolean;
   onSelect: (visitor: Visitor) => void;
+  onSelectIp:(visitor:Visitor) => void;
   onDeleteClick: React.Dispatch<React.SetStateAction<boolean>>;
   selectedRecordToDelete: React.Dispatch<React.SetStateAction<string | null>>
-  
+  onIPClick:React.Dispatch<React.SetStateAction<boolean>>
 }
 
 // Text a visit can be found by in the search box
@@ -30,7 +31,7 @@ const HEADERS = [
   { label: 'Action', className: 'hidden sm:table-cell' },
 ];
 
-const VisitorTable = ({ visitors, loading, onSelect,onDeleteClick, selectedRecordToDelete }: VisitorTableProps) => {
+const VisitorTable = ({ visitors, loading, onSelect,onDeleteClick, selectedRecordToDelete,onIPClick,onSelectIp }: VisitorTableProps) => {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
@@ -110,7 +111,8 @@ const VisitorTable = ({ visitors, loading, onSelect,onDeleteClick, selectedRecor
                   <td className="px-5 py-3 hidden sm:table-cell">
                     <div className='flex gap-3'>
                     <button className='cursor-pointer font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)] hover:text-green-500' onClick={() => onSelect(v)} >Show</button> | 
-                    <button className='cursor-pointer font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)] hover:text-[var(--red)]' onClick={()=>{onDeleteClick(true);selectedRecordToDelete(v._id)}}>delete</button>
+                    <button className='cursor-pointer font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)] hover:text-[var(--red)]' onClick={()=>{onDeleteClick(true);selectedRecordToDelete(v._id)}}>delete</button> |
+                    <button className='cursor-pointer font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)] hover:text-[var(--red)]' onClick={()=>{onIPClick(true); selectedRecordToDelete(v._id); onSelectIp(v)}}>Add IP</button>
                     </div>
                   </td>
                 </tr>
