@@ -112,7 +112,7 @@ const VisitorTable = ({ visitors, loading, onSelect,onDeleteClick, selectedRecor
                     <div className='flex gap-3'>
                     <button className='cursor-pointer font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)] hover:text-green-500' onClick={() => onSelect(v)} >Show</button> | 
                     <button className='cursor-pointer font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)] hover:text-[var(--red)]' onClick={()=>{onDeleteClick(true);selectedRecordToDelete(v._id)}}>delete</button> |
-                    <button className='cursor-pointer font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)] hover:text-[var(--red)]' onClick={()=>{onIPClick(true); selectedRecordToDelete(v._id); onSelectIp(v)}}>Add IP</button>
+                    <button className='cursor-pointer font-mono text-[10px] tracking-widest uppercase text-[var(--text-dim)] hover:text-[var(--red)]' onClick={()=>{onIPClick(true); selectedRecordToDelete(v._id); onSelectIp(v)}}>{(v.location?.lat && v.location.long) ? "Update IP" : "Add IP"}</button>
                     </div>
                   </td>
                 </tr>

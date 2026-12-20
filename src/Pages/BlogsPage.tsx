@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react'
 import { _fetchBlogs } from '../data-services/blogs';
 import { toast } from 'react-toastify';
+import Loader from '../components/ui/Loader';
+import Modal from '../components/Blogs/Modal';
 
 type Blog = {
     _id: string;
@@ -15,18 +17,27 @@ type Blog = {
 
 const BlogsPage = () => {
     const [data, setData] = React.useState<Blog[] | null>(null);
-
+    const [loading, setLoading] = React.useState(false);
+    const [modalOpen, setModalOpen] = React.useState(false);
+    console.log(modalOpen);
+    
     const fetchBlogs = async () => {
         try {
+            setLoading(true);
             const response = await _fetchBlogs();
-            setData(response.data)
+            toast.success(response.message)
+            setData(response.data);
         } catch (error: any) {
-            toast.error(error.message)
+            toast.error(error.message);
+        } finally {
+            setLoading(false);
         }
     }
 
     useEffect(() => { fetchBlogs(); }, [])
-
+    const handleOpenModal = () =>{
+        setModalOpen(true);
+    }
     return (
         <div>
             {/* header */}
@@ -35,7 +46,7 @@ const BlogsPage = () => {
                     <div className="sheet-num mb-1">BLOGS</div>
                     <h1 className="font-display text-3xl font-semibold">My <span className="text-[var(--cyan)]">Blogs</span></h1>
                 </div>
-                <button className="btn btn-primary">+ New Blog</button>
+                <button className="btn btn-primary" onClick={handleOpenModal}>+ New Blog</button>
             </div>
 
             {/* blog cards */}
@@ -60,6 +71,16 @@ const BlogsPage = () => {
                         </div>
                     </div>
                 ))}
+                {
+                    modalOpen && (
+                        <Modal title='Add a New Experience' description='Let see what you have got to share.' onCancel={()=>setModalOpen(false)} onSave={()=>setModalOpen(true)}/>
+                    )
+                }
+                {
+                    loading && (
+                        <Loader />
+                    )
+                }
             </div>
         </div>
     )
