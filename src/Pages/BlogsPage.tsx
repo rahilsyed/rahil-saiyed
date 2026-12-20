@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react'
-import { _fetchBlogs } from '../data-services/blogs';
+import { _addBlog, _fetchBlogs } from '../data-services/blogs';
 import { toast } from 'react-toastify';
 import Loader from '../components/ui/Loader';
 import Modal from '../components/Blogs/Modal';
+import type { BlogFormTypes } from '../types/Blogs';
 
 type Blog = {
     _id: string;
@@ -19,13 +20,12 @@ const BlogsPage = () => {
     const [data, setData] = React.useState<Blog[] | null>(null);
     const [loading, setLoading] = React.useState(false);
     const [modalOpen, setModalOpen] = React.useState(false);
-    console.log(modalOpen);
-    
-    const fetchBlogs = async () => {
+
+    const fetchBlogs = async (from: string) => {
         try {
             setLoading(true);
             const response = await _fetchBlogs();
-            toast.success(response.message)
+            from === "native" ? toast.success(response.message) : null
             setData(response.data);
         } catch (error: any) {
             toast.error(error.message);
@@ -34,8 +34,23 @@ const BlogsPage = () => {
         }
     }
 
-    useEffect(() => { fetchBlogs(); }, [])
-    const handleOpenModal = () =>{
+    const handleAddBlogs = async (data: BlogFormTypes) => {
+        console.log("reached");
+        try {
+            if (!data || !data.title || !data.category || !data.description) {
+                return toast.error("Missing required fields")
+            };
+            const response = await _addBlog(data);
+            toast.success(response.message)
+            setModalOpen(false);
+        } catch (error: any) {
+            toast.error(error.message)
+        } finally {
+            fetchBlogs("add");
+        }
+    }
+    useEffect(() => { fetchBlogs("native"); }, [])
+    const handleOpenModal = () => {
         setModalOpen(true);
     }
     return (
@@ -73,7 +88,7 @@ const BlogsPage = () => {
                 ))}
                 {
                     modalOpen && (
-                        <Modal title='Add a New Experience' description='Let see what you have got to share.' onCancel={()=>setModalOpen(false)} onSave={()=>setModalOpen(true)}/>
+                        <Modal title='Add a New Experience' description='Let see what you have got to share.' onCancel={() => setModalOpen(false)} onSave={handleAddBlogs} />
                     )
                 }
                 {

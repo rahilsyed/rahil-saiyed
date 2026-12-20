@@ -1,19 +1,14 @@
 import React from 'react'
+import type { BlogFormTypes } from '../../types/Blogs'
 type ModalProps = {
     title: string,
     description: string,
     onCancel: () => void,
-    onSave: () => void,
+    onSave: (data:BlogFormTypes) => void,
 }
 
-type FormDataType = {
-    title: string;
-    description: string;
-    image: File | null;
-    category: string;
-};
 const Modal = ({ title, description, onCancel, onSave }: ModalProps) => {
-    const [formData, setFormData] = React.useState<FormDataType>({
+    const [formData, setFormData] = React.useState<BlogFormTypes>({
         title: "",
         description: "",
         image: null,
@@ -24,6 +19,10 @@ const Modal = ({ title, description, onCancel, onSave }: ModalProps) => {
         "fitness",
         "lifestyle"
     ]
+    const handleSubmit = (e: React.FormEvent)=>{
+        e.preventDefault()
+        onSave(formData)
+    }
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement |
         HTMLTextAreaElement |
@@ -67,18 +66,20 @@ const Modal = ({ title, description, onCancel, onSave }: ModalProps) => {
 
                 {/* Body */}
                 <div className="bg-[var(--bg)] px-6 py-6">
-                    <p className="text-sm leading-6 text-[var(--text-muted)]">
-                        <form action="" onSubmit={onSave} className='grid'>
+                    <p className="text-sm leading-6 text-[var(--text-muted)]"></p>
+                        <form action="" onSubmit={handleSubmit} className='grid gap-4'>
                             <input
+                                required={true}
                                 type='text'
-                                className=''
+                                className='w-full rounded-sm border border-[var(--line-strong)] bg-[var(--bg-panel)] px-3 py-2.5 font-mono text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-dim)] transition-colors focus:border-[var(--cyan)] focus:outline-none'
                                 placeholder='Title for Blog'
                                 name='title'
                                 value={formData.title}
                                 onChange={handleChange}
                             />
                             <textarea
-                                className=''
+                                required={true}
+                                className='min-h-[160px] w-full resize-y rounded-sm border border-[var(--line-strong)] bg-[var(--bg-panel)] px-3 py-2.5 text-sm leading-6 text-[var(--text-primary)] placeholder:font-mono placeholder:text-[12px] placeholder:text-[var(--text-dim)] transition-colors focus:border-[var(--cyan)] focus:outline-none'
                                 placeholder='Enter Your Content Here'
                                 name='description'
                                 value={formData.description}
@@ -86,29 +87,39 @@ const Modal = ({ title, description, onCancel, onSave }: ModalProps) => {
                             />
                             <input
                                 type='file'
-                                className=''
+                                className='w-full cursor-pointer rounded-sm border border-dashed border-[var(--line-strong)] bg-[var(--bg-panel)] p-2 font-mono text-[11px] text-[var(--text-dim)] transition-colors hover:border-[var(--cyan)] file:mr-3 file:cursor-pointer file:rounded-sm file:border file:border-solid file:border-[var(--cyan)] file:bg-[var(--cyan-dim)] file:px-3 file:py-1.5 file:font-mono file:text-[10px] file:uppercase file:tracking-widest file:text-[var(--cyan)]'
                                 accept="image/*"
                                 onChange={handleChangeImage}
                             />
-                            <select name="category" value={formData.category} onChange={handleChange}>
-                                <option value="" disabled selected>-- Select an option --</option>
+                            <select name="category" value={formData.category} onChange={handleChange} className='w-full cursor-pointer rounded-sm border border-[var(--line-strong)] bg-[var(--bg-panel)] px-3 py-2.5 font-mono text-[12px] capitalize text-[var(--text-primary)] transition-colors focus:border-[var(--cyan)] focus:outline-none'>
+                                <option value="" disabled selected className='bg-[var(--bg-panel)] text-[var(--text-dim)]'>-- Select an option --</option>
                                 {options.map((option, index) => (
-                                    <option key={index} value={option}>{option}</option>
+                                    <option key={index} value={option} className='bg-[var(--bg-panel)] text-[var(--text-primary)]'>{option}</option>
                                 ))}
                             </select>
+                            <div className="flex justify-end gap-3 ">
+
+                                <button className="cursor-pointer rounded-sm border border-[var(--line-strong)] px-4 py-2 font-mono text-[11px] uppercase tracking-widest text-[var(--text-dim)] transition-colors hover:border-[var(--amber)] hover:text-[var(--amber)]" onClick={onCancel}>
+                                    Cancel
+                                </button>
+                                <button className="cursor-pointer rounded-sm border border-[var(--cyan)] bg-[var(--cyan-dim)] px-5 py-2 font-mono text-[11px] uppercase tracking-widest text-[var(--cyan)] transition-colors hover:bg-[var(--cyan)] hover:text-[var(--bg)]" type='submit'>
+                                    Save Changes
+                                </button>
+                            </div>
+
                         </form>
-                    </p>
+                 
                 </div>
 
                 {/* Footer */}
                 <div className="flex justify-end gap-3 border-t border-[var(--line-strong)] px-6 py-4">
-                    <button className="cursor-pointer rounded-sm border border-[var(--line-strong)] px-4 py-2 font-mono text-[11px] uppercase tracking-widest text-[var(--text-dim)] transition-colors hover:border-[var(--amber)] hover:text-[var(--amber)]" onClick={onCancel}>
+                    {/* <button className="cursor-pointer rounded-sm border border-[var(--line-strong)] px-4 py-2 font-mono text-[11px] uppercase tracking-widest text-[var(--text-dim)] transition-colors hover:border-[var(--amber)] hover:text-[var(--amber)]" onClick={onCancel}>
                         Cancel
                     </button>
 
                     <button className="cursor-pointer rounded-sm border border-[var(--cyan)] bg-[var(--cyan-dim)] px-5 py-2 font-mono text-[11px] uppercase tracking-widest text-[var(--cyan)] transition-colors hover:bg-[var(--cyan)] hover:text-[var(--bg)]">
                         Save Changes
-                    </button>
+                    </button> */}
                 </div>
 
             </div>
